@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔍 Buscador Escuelas Jujuy - 3 Columnas</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            padding: 20px; 
+            background: linear-gradient(135deg, #F5DBA4 0%, #A87105 100%); //lo que esta en parentesis es para cambiar el color d fondo
+            color: #333;
+        }
+        h2 { 
+            text-align: center; 
+            color: white; 
+            margin-bottom: 30px; 
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-size: 2.2rem;
+        }
+        input[type="text"] { 
+            width: 100%; 
+            padding: 18px; 
+            font-size: 18px; 
+            border: none; 
+            border-radius: 50px; 
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            outline: none;
+            background: rgba(255,255,255,0.95);
+        }
+        #contenedor-lista {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));  //para achicar o agranadr ancho de columnas
+            gap: 30px;
+            margin-top: 30px;
+        }
+        .columna {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: transform 0.3s ease;
+        }
+        .columna:hover {
+            transform: translateY(-5px);
+        }
+        .columna h3 {
+            color: #3498db; 
+            margin-bottom: 25px; 
+            text-align: center;
+            font-size: 1.4rem;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #3498db;
+        }
+        .item { 
+            padding: 18px; 
+            margin: 15px 0; 
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 15px; 
+            border-left: 6px solid #3498db; 
+            cursor: pointer; 
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        .item:hover { 
+            transform: translateX(10px) scale(1.02);
+            box-shadow: 0 12px 30px rgba(52,152,219,0.4);
+            border-left-color: #2980b9;
+        }
+        .item a { 
+            color: #2c3e50; 
+            text-decoration: none; 
+            font-weight: 600;
+            display: block;
+        }
+        .item a:hover { color: #3498db; }
+        .oculto { display: none !important; }
+        .resultado { 
+            text-align: center; 
+            padding: 25px; 
+            color: white; 
+            font-size: 1.2rem;
+            background: rgba(255,255,255,0.2);
+            border-radius: 15px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        h4 { 
+            text-align: center; 
+            color: rgba(255,255,255,0.9); 
+            font-size: 1rem; 
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 1200px) {
+            #contenedor-lista { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            #contenedor-lista { grid-template-columns: 1fr; }
+            body { padding: 15px; }
+            h2 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <h2>🔍 Buscador por Institución Educativa - Jujuy</h2>
+    
+    <input type="text" id="buscador" placeholder="🔎 Buscar escuela, CUE, n° o localidad..." onkeyup="buscar()">
+    
+    <div id="resultado" class="resultado">📝 Escribe para buscar por CUE, nombre, número o localidad...</div>
+    <h4>🔄 Para nueva búsqueda, borra el texto del buscador</h4>
+    
+    <div id="contenedor-lista"></div>
+
+    <script>
+        // 📋 TU LISTA COMPLETA DE ESCUELAS (18 items)
+        const escuelas = [
+            '<a href="https://mariosebastiancarrasco-lab.github.io/380000600pp/" target="_blank">🗺️ 380000600 - COLEGIO PRIVADO PABLO PIZZURNO - NIVEL SECUNDARIO - CUYAYA - SAN SALVADOR DE JUJUY</a>',
+            '<a href="https://mariosebastiancarrasco-lab.github.io/380001100_sta_barb/" target="_blank">🗺️ 380001100 - COLEGIO SANTA BARBARA - SAN SALVADOR DE JUJUY</a>',           
+            '<a href="https://mariosebastiancarrasco-lab.github.io/380001200_jeanpiaget/" target="_blank">🗺️ 380001200 - COLEGIO PRIVADO JEAN PIAGET - SAN SALVADOR DE JUJUY</a>',
+            '<a href="https://mariosebastiancarrasco-lab.github.io/380001600_colhuerto/" target="_blank">🗺️ 380001600 - COLEGIO NUESTRA SEÑORA DEL HUERTO - NIVEL SECUNDARIO - SAN SALVADOR DE JUJUY</a>',
+            '<a href="https://mariosebastiancarrasco-lab.github.io/380001700_nac1_tsb/" target="_blank">🗺️ 380001700 - COLEGIO N° 1 TEODORO SANCHEZ DE BUSTAMANTE - SAN SALVADOR DE JUJUY</a>',
+            '<a href="https://mariosebastiancarrasco-lab.github.io/380002100_bachi_15/" target="_blank">🗺️ 380002100 - BACHILLERATO PROVINCIAL N° 15 LEGISLATURA DE LA PROVINCIA DE JUJUY - SAN SALVADOR DE JUJUY</a>',
+            '<a href="https://mariosebastiancarrasco-lab.github.io/380002400_cpoliarte_lm/" target="_blank">🗺️ 380002400 - CENTRO POLIVALENTE DE ARTE PROF LUIS ALBERTO MARTINEZ - SAN SALVADOR DE JUJUY</a>',
+            '<a href="https://mariosebastiancarrasco-lab.github.io/3800026_com1_casas/" target="_blank">🗺️ 380002600 - ESCUELA DE COMERCIO N° 1 PROF JOSE ANTONIO CASAS - SAN SALVADOR DE JUJUY</a>',
+            '<a href="https://mariosebastiancarrasco-lab.github.io/380002700_comercio3jme/" target="_blank">🗺️ 380002700 - ESCUELA PROVINCIAL DE COMERCIO N° 3 JOSE MANUEL ESTRADA - SAN SALVADOR DE JUJUY</a>',
+            '<a href="https://mariosebastiancarrasco-lab.github.io/380002800_tec2_jrz/" target="_blank">🗺️ 380002800 - ESCUELA DE EDUCACIÓN TÉCNICA N° 2 PROF JESUS RAUL SALAZAR - SAN SALVADOR DE JUJUY</a>',
+            '<a href="https://mariosebastiancarrasco-lab.github.io/380003200_comer2_is_mal/" target="_blank">🗺️ 380003200 - ESCUELA DE COMERCIO N° 2 MALVINAS ARGENTINAS - SAN SALVADOR DE JUJUY</a>',
+            '<a href="https://mariosebastiancarrasco-lab.github.io/380004300_artes_mpant/" target="_blank">🗺️ 380004300 - ESCUELA PROVINCIAL DE ARTES N° 1 MEDARDO PANTOJA - SAN SALVADOR DE JUJUY</a>',
+            '<a href="https://mariosebastiancarrasco-lab.github.io/380004500_bachi20_aguas_cal/" target="_blank">🗺️ 380004500 - BACHILLERATO PROVINCIAL N° 20 - AGUAS CALIENTES</a>', 	
+            '<a href="https://mariosebastiancarrasco-lab.github.io/380004700_agrot_7_perico/" target="_blank">🗺️ 380004700 - ESCUELA PROVINCIAL AGROTÉCNICA N° 7 - PERICO</a>', 
+            '<a href="https://mariosebastiancarrasco-lab.github.io/380005700_gianelli_sec_ssj/" target="_blank">🗺️ 380005700 - COLEGIO ANTONIO MARIA GIANELLI - NIVEL SECUNDARIO - SAN SALVADOR DE JUJUY</a>',	
+            '<a href="https://mariosebastiancarrasco-lab.github.io/380006500_emdei_sec/" target="_blank">🗺️ 380006500 - EMDEI SRL ESCUELA MODELO DE EDUCACIÓN INTEGRAL - SAN SALVADOR DE JUJUY</a>',
+            '<a href="https://mariosebastiancarrasco-lab.github.io/380007400_comer_dtp_1-pampa-b/" target="_blank">🗺️ 380007400 - ESCUELA DE COMERCIO N° 1 SDOR DOMINGO TEOFILO PÉREZ - PAMPA BLANCA</a>',            
+            '<a href="https://mariosebastiancarrasco-lab.github.io/380007800_tec_1_s-lun_perico/" target="_blank">🗺️ 380007800 - ESCUELA TÉCNICA N° 1 MAESTRO HUMBERTO SAMUEL LUNA - PERICO</a>'
+
+
+
+        ];
+
+        // 🎯 MOSTRAR LISTA EN 3 COLUMNAS
+        function mostrarLista() {
+            const contenedor = document.getElementById('contenedor-lista');
+            contenedor.innerHTML = '';
+            
+            const porColumna = Math.ceil(escuelas.length / 3);
+            
+            // COLUMNA 1 (1-6)
+            const col1 = crearColumna('📚 COLUMNA 1 (1-6)', 0, porColumna);
+            // COLUMNA 2 (7-12)  
+            const col2 = crearColumna('🏫 COLUMNA 2 (7-12)', porColumna, porColumna * 2);
+            // COLUMNA 3 (13-18)
+            const col3 = crearColumna('🎓 COLUMNA 3 (13-18)', porColumna * 2, escuelas.length);
+            
+            contenedor.append(col1, col2, col3);
+        }
+
+        function crearColumna(titulo, inicio, fin) {
+            const columna = document.createElement('div');
+            columna.className = 'columna';
+            
+            columna.innerHTML = `<h3>${titulo}</h3>`;
+            const contenedorItems = document.createElement('div');
+            
+            for(let i = inicio; i < fin && i < escuelas.length; i++) {
+                const item = document.createElement('div');
+                item.className = 'item';
+                item.innerHTML = `<strong>${i+1}.</strong> ${escuelas[i]}`;
+                item.dataset.index = i;
+                contenedorItems.appendChild(item);
+            }
+            
+            columna.appendChild(contenedorItems);
+            return columna;
+        }
+
+        // 🔍 FUNCIÓN BUSCAR (FUNCIONA CON 3 COLUMNAS)
+        function buscar() {
+            const filtro = document.getElementById('buscador').value.toLowerCase();
+            const items = document.querySelectorAll('.item');
+            let encontrados = 0;
+            
+            items.forEach(item => {
+                const texto = item.textContent.toLowerCase();
+                if(texto.includes(filtro)) {
+                    item.classList.remove('oculto');
+                    encontrados++;
+                } else {
+                    item.classList.add('oculto');
+                }
+            });
+            
+            const resultado = document.getElementById('resultado');
+            if(filtro === '') {
+                resultado.innerHTML = '📝 Escribe para buscar por CUE, nombre, número o localidad...';
+            } else if(encontrados === 0) {
+                resultado.innerHTML = '❌ No se encontraron resultados';
+            } else {
+                resultado.innerHTML = `✅ ${encontrados} resultado(s) encontrado(s)`;
+            }
+        }
+
+        // 🚀 INICIALIZAR
+        mostrarLista();
+    </script>
+</body>
+</html>
